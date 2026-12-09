@@ -1,6 +1,29 @@
-/* Monitor.app (System Monitor) local style overlay
+/* Monitor.app (System Monitor) local Pantheon stylesheet
  * Strictly conforms to docs/spec/15-milotic-uiml-and-css.md (finite v1 scope).
+ * Zero descendant selectors, zero :nth-child(), zero @media, <= 120 rules.
  */
+
+/* ---- HeaderBar Controls ---- */
+
+.header-search {
+    width: 210pt;
+    min-width: 150pt;
+    height: 28pt;
+    min-height: 28pt;
+    font-size: 12pt;
+    padding: 3pt 10pt;
+}
+
+.tool-btn {
+    width: 28pt;
+    min-width: 28pt;
+    height: 28pt;
+    min-height: 28pt;
+    padding: 4pt;
+    border-radius: 4pt;
+}
+
+/* ---- Shared Utility Layout & Tabular Numerics ---- */
 
 .between {
     justify: between;
@@ -10,49 +33,484 @@
     grow: 1;
 }
 
-.hw-grid {
-    grid-columns: repeat(2, 1fr);
-    gap: 12pt;
-}
-
-.metric-row {
-    margin: 4pt 0pt 2pt 0pt;
-}
-
-.metric-big {
-    font-size: 20pt;
-    font-weight: bold;
-    color: @text-primary;
-}
-
-.stat-grid {
-    grid-columns: repeat(3, 1fr);
-    gap: 10pt;
-    margin: 4pt 0pt 0pt 0pt;
-}
-
-.stat-tile {
+.tight-col {
     display: flex;
     direction: column;
-    padding: 8pt 10pt;
-    gap: 3pt;
+    gap: 2pt;
+}
+
+.mono-num {
+    font-family: mono;
+    text-align: end;
+}
+
+.micro-label {
+    font-size: 10pt;
+    font-weight: semibold;
+    color: @text-secondary;
+}
+
+.micro-heading {
+    font-size: 10pt;
+    font-weight: bold;
+    color: @text-secondary;
+}
+
+/* ---- View 1: Processes / Applications Workspace ---- */
+
+.proc-page {
+    display: flex;
+    direction: column;
+    grow: 1;
+    background: @window-bg;
+}
+
+.table-pane {
+    display: flex;
+    direction: column;
+    grow: 1;
+    background: @view-bg;
+}
+
+.table-header {
+    display: flex;
+    direction: row;
+    align: center;
+    height: 28pt;
+    min-height: 28pt;
+    shrink: 0;
+    padding: 0pt 12pt;
+    gap: 8pt;
     background: @sidebar-bg;
+    border-bottom: 1pt @border-subtle;
+}
+
+.col-hdr {
+    height: 24pt;
+    min-height: 24pt;
+    padding: 2pt 4pt;
+    font-size: 11pt;
+    font-weight: medium;
+    color: @text-secondary;
+    justify: start;
+    border-radius: 3pt;
+}
+
+.col-hdr:hover {
+    color: @text-primary;
+    background: @hover-tint;
+}
+
+.col-name {
+    grow: 1;
+}
+
+.col-runtime {
+    width: 112pt;
+    min-width: 112pt;
+    shrink: 0;
+}
+
+.col-caps {
+    width: 128pt;
+    min-width: 128pt;
+    shrink: 0;
+    justify: end;
+}
+
+.sort-active {
+    color: @text-primary;
+    font-weight: semibold;
+}
+
+/* ---- Process Table Rows (Explicit Zebra Striping + Accent Selection) ---- */
+
+.proc-list {
+    display: flex;
+    direction: column;
+    gap: 0pt;
+    padding: 0pt;
+    grow: 1;
+}
+
+.proc-row {
+    display: flex;
+    direction: row;
+    align: center;
+    height: 44pt;
+    min-height: 44pt;
+    shrink: 0;
+    padding: 6pt 12pt;
+    gap: 8pt;
+    border-radius: 0pt;
+    border: 1pt transparent;
+    color: @text-primary;
+    cursor: pointer;
+}
+
+.proc-row.row-even {
+    background: @view-bg;
+}
+
+.proc-row.row-odd {
+    background: @sidebar-bg;
+}
+
+.proc-row:hover {
+    background: @hover-tint;
+}
+
+.proc-row:checked {
+    background: @accent-bg;
+    color: @accent-text;
+    border: 1pt @accent-border;
+}
+
+.proc-row.row-selected {
+    background: @accent-bg;
+    color: @accent-text;
+    border: 1pt @accent-border;
+}
+
+.row-name-cell {
+    display: flex;
+    direction: row;
+    align: center;
+    gap: 10pt;
+    grow: 1;
+    overflow: clip;
+}
+
+.row-name-col {
+    display: flex;
+    direction: column;
+    gap: 2pt;
+    grow: 1;
+    overflow: clip;
+}
+
+.row-title {
+    font-size: 13pt;
+    font-weight: semibold;
+    color: @text-primary;
+    text-overflow: ellipsis;
+}
+
+.row-sub {
+    font-family: mono;
+    font-size: 11pt;
+    color: @text-secondary;
+    text-overflow: ellipsis;
+}
+
+.row-runtime-cell {
+    display: flex;
+    direction: row;
+    align: center;
+    width: 112pt;
+    min-width: 112pt;
+    shrink: 0;
+}
+
+.runtime-pill {
+    padding: 2pt 8pt;
+    border-radius: 10pt;
+    background: @window-bg;
+    border: 1pt @border-subtle;
+    color: @text-primary;
+    font-size: 11pt;
+    font-weight: medium;
+}
+
+.runtime-pill-native {
+    padding: 2pt 8pt;
+    border-radius: 10pt;
+    background: @accent-bg;
+    border: 1pt @accent-border;
+    color: @accent-text;
+    font-size: 11pt;
+    font-weight: semibold;
+}
+
+.row-caps-cell {
+    width: 128pt;
+    min-width: 128pt;
+    shrink: 0;
+    font-family: mono;
+    font-size: 11pt;
+    color: @text-secondary;
+    text-align: end;
+}
+
+/* ---- Empty Search State ---- */
+
+.empty-state {
+    display: flex;
+    direction: column;
+    align: center;
+    justify: center;
+    grow: 1;
+    padding: 48pt 24pt;
+    gap: 10pt;
+}
+
+.empty-icon {
+    opacity: 0.45;
+}
+
+.empty-desc {
+    text-align: center;
+    text-overflow: wrap;
+}
+
+/* ---- Trailing 300pt Process Inspector Drawer ---- */
+
+.inspector-pane {
+    display: flex;
+    direction: column;
+    background: @sidebar-bg;
+}
+
+.inspector-scroll {
+    grow: 1;
+}
+
+.inspector-body {
+    display: flex;
+    direction: column;
+    padding: 12pt;
+    gap: 10pt;
+}
+
+.insp-header {
+    gap: 10pt;
+    align: center;
+}
+
+.insp-title-col {
+    display: flex;
+    direction: column;
+    gap: 2pt;
+    grow: 1;
+    overflow: clip;
+}
+
+.insp-title {
+    font-size: 16pt;
+    font-weight: bold;
+    color: @text-primary;
+    text-overflow: ellipsis;
+}
+
+.insp-path {
+    font-size: 11pt;
+    color: @text-secondary;
+    text-overflow: ellipsis;
+}
+
+.insp-meta-row {
+    display: flex;
+    direction: row;
+    wrap: wrap;
+    gap: 6pt;
+}
+
+.insp-meta-chip {
+    display: flex;
+    direction: column;
+    gap: 3pt;
+    padding: 5pt 8pt;
+    background: @view-bg;
     border: 1pt @border-subtle;
     border-radius: 5pt;
 }
 
-.stat-num {
-    font-size: 15pt;
+.insp-pill {
+    font-size: 11pt;
     font-weight: semibold;
     color: @text-primary;
 }
 
-.hw-meta-grid {
+.insp-section {
+    display: flex;
+    direction: column;
+    gap: 6pt;
+}
+
+.iso-badge {
+    font-size: 11pt;
+    font-weight: semibold;
+    color: @accent-text;
+}
+
+.insp-desc {
+    font-size: 12pt;
+    color: @text-secondary;
+    text-overflow: wrap;
+}
+
+.insp-caps-list {
+    display: flex;
+    direction: column;
+    gap: 5pt;
+}
+
+.cap-pill {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: between;
+    padding: 4pt 8pt;
+    gap: 6pt;
+    background: @view-bg;
+    border: 1pt @border-subtle;
+    border-radius: 5pt;
+}
+
+.cap-pill-name {
+    font-family: mono;
+    font-size: 11pt;
+    color: @text-primary;
+}
+
+.cap-pill-tag {
+    font-size: 10pt;
+    font-weight: semibold;
+    color: @text-secondary;
+}
+
+.cap-pill-extra {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: between;
+    padding: 4pt 8pt;
+    gap: 6pt;
+    background: @accent-bg;
+    border: 1pt @accent-border;
+    border-radius: 5pt;
+}
+
+.cap-pill-extra > label {
+    color: @accent-text;
+    font-weight: semibold;
+}
+
+.inspector-footer {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: between;
+    shrink: 0;
+    padding: 10pt 12pt;
+    gap: 8pt;
+    background: @window-bg;
+    border-top: 1pt @border-subtle;
+}
+
+.compact-btn {
+    min-height: 28pt;
+    padding: 4pt 10pt;
+    font-size: 12pt;
+}
+
+.launch-btn {
+    min-height: 28pt;
+    min-width: 96pt;
+    padding: 4pt 14pt;
+    font-size: 12pt;
+}
+
+/* ---- Bottom 30pt Summary Statusbar ---- */
+
+.proc-statusbar {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: between;
+    height: 30pt;
+    min-height: 30pt;
+    shrink: 0;
+    padding: 0pt 12pt;
+    gap: 12pt;
+    background: @header-bg;
+    border-top: 1pt @border-subtle;
+}
+
+.sb-metrics {
+    gap: 14pt;
+    align: center;
+}
+
+.sb-item {
+    gap: 5pt;
+    align: center;
+}
+
+.sb-val {
+    font-size: 11pt;
+    font-weight: medium;
+    color: @text-primary;
+}
+
+.info-toggle-btn {
+    height: 22pt;
+    min-height: 22pt;
+    padding: 2pt 8pt;
+    font-size: 11pt;
+    font-weight: medium;
+    border-radius: 4pt;
+}
+
+.info-toggle-btn.info-active {
+    background: @accent-bg;
+    color: @accent-text;
+    border: 1pt @accent-border;
+}
+
+/* ---- View 2: System / Resources 2x2 Pantheon Card Grid ---- */
+
+.sys-content {
+    display: flex;
+    direction: column;
+    padding: 12pt;
+    gap: 12pt;
+    grow: 1;
+}
+
+.sys-grid {
+    grid-columns: repeat(2, 1fr);
+    gap: 12pt;
+}
+
+.sys-card {
+    padding: 14pt;
+    gap: 10pt;
+}
+
+.card-title {
+    font-size: 14pt;
+    font-weight: semibold;
+    color: @text-primary;
+}
+
+.metric-row {
+    align: center;
+    margin: 2pt 0pt;
+}
+
+.metric-big {
+    font-size: 22pt;
+    font-weight: bold;
+    color: @text-primary;
+}
+
+.meta-grid {
     grid-columns: repeat(2, 1fr);
     gap: 8pt;
 }
 
-.hw-meta-tile {
+.meta-tile {
     display: flex;
     direction: column;
     padding: 6pt 8pt;
@@ -62,72 +520,93 @@
     border-radius: 5pt;
 }
 
-.hw-meta-val {
+.meta-val {
     font-size: 12pt;
     font-weight: semibold;
     color: @text-primary;
 }
 
-.badge-row {
-    wrap: wrap;
+.card-footer {
+    text-overflow: wrap;
+}
+
+/* ---- GFS Storage Card (Orange Capacity Bar & Directory Breakdown) ---- */
+
+.gfs-cap-row {
+    align: center;
+}
+
+.gfs-bar-orange {
+    height: 8pt;
+    min-height: 8pt;
+    border-radius: 4pt;
+    background: linear-gradient(vertical, #D95B16, #F37329);
+}
+
+.gfs-bar-orange.gfs-bar-orange-dark {
+    background: linear-gradient(vertical, #F37329, #FFA154);
+}
+
+.stat-grid {
+    grid-columns: repeat(3, 1fr);
     gap: 8pt;
 }
 
-.sec-pill {
-    display: flex;
-    direction: row;
-    align: center;
-    padding: 4pt 10pt;
-    gap: 6pt;
-    background: @accent-bg;
-    color: @accent-text;
-    border: 1pt @accent-border;
-    border-radius: 12pt;
-}
-
-.sec-pill-text {
-    font-size: 11pt;
-    font-weight: semibold;
-    color: @accent-text;
-}
-
-.apps-list {
+.stat-tile {
     display: flex;
     direction: column;
-    gap: 8pt;
+    padding: 6pt 8pt;
+    gap: 2pt;
+    background: @sidebar-bg;
+    border: 1pt @border-subtle;
+    border-radius: 5pt;
 }
 
-.app-row-card {
+.stat-num {
+    font-size: 14pt;
+    font-weight: semibold;
+    color: @text-primary;
+    text-align: start;
+}
+
+.gfs-dir-list {
+    display: flex;
+    direction: column;
+    gap: 4pt;
+}
+
+.gfs-dir-row {
     display: flex;
     direction: row;
     align: center;
     justify: between;
-    padding: 10pt 12pt;
-    gap: 12pt;
-    background: @view-bg;
+    padding: 4pt 8pt;
+    gap: 8pt;
+    background: @sidebar-bg;
     border: 1pt @border-subtle;
-    border-radius: 6pt;
-    inner-highlight: 1pt @inner-highlight;
-    shadow: 0pt 1pt 2pt @shadow-subtle;
+    border-radius: 4pt;
 }
 
-.app-row-left {
-    display: flex;
-    direction: row;
-    align: center;
-    gap: 10pt;
-    grow: 1;
-}
-
-.app-row-title {
-    font-size: 13pt;
-    font-weight: semibold;
+.gfs-dir-name {
+    font-family: mono;
+    font-size: 11pt;
+    font-weight: medium;
     color: @text-primary;
 }
 
-.app-launch-btn {
-    min-width: 72pt;
-    min-height: 28pt;
+.gfs-dir-meta {
+    font-family: mono;
+    font-size: 11pt;
+    color: @text-secondary;
+    text-align: end;
+}
+
+/* ---- Kernel & Desktop Stack Card + WCAG AA Semantic Green Security Pills ---- */
+
+.stack-list {
+    display: flex;
+    direction: column;
+    gap: 0pt;
 }
 
 .stack-row {
@@ -135,12 +614,63 @@
     direction: row;
     align: center;
     justify: between;
-    padding: 4pt 0pt;
-    gap: 12pt;
+    padding: 5pt 0pt;
+    gap: 8pt;
+}
+
+.stack-sep {
+    height: 1pt;
+    background: @border-subtle;
 }
 
 .stack-name {
-    font-size: 13pt;
+    font-size: 12pt;
     font-weight: semibold;
     color: @text-primary;
+}
+
+.stack-badge {
+    padding: 2pt 7pt;
+    border-radius: 9pt;
+    background: @sidebar-bg;
+    border: 1pt @border-subtle;
+    color: @text-secondary;
+    font-size: 10pt;
+    font-weight: semibold;
+    shrink: 0;
+}
+
+.sec-badge-row {
+    display: flex;
+    direction: row;
+    wrap: wrap;
+    gap: 6pt;
+}
+
+.sec-pill {
+    display: flex;
+    direction: row;
+    align: center;
+    padding: 4pt 9pt;
+    gap: 5pt;
+    background: rgba(58, 145, 4, 0.14);
+    color: #206B00;
+    border: 1pt rgba(58, 145, 4, 0.36);
+    border-radius: 12pt;
+}
+
+.sec-pill > label {
+    font-size: 11pt;
+    font-weight: semibold;
+    color: #206B00;
+}
+
+.sec-pill.sec-pill-dark {
+    background: rgba(155, 219, 77, 0.20);
+    color: #D1FF82;
+    border: 1pt rgba(155, 219, 77, 0.45);
+}
+
+.sec-pill.sec-pill-dark > label {
+    color: #D1FF82;
 }
