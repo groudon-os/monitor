@@ -38,7 +38,7 @@
                                     <icon id="insp-icon" name="utilities-system-monitor" size="48"/>
                                     <box class="insp-title-col">
                                         <label id="insp-name" class="insp-title">System Monitor</label>
-                                        <label id="insp-path" class="insp-path monospace">/apps/Monitor.app</label>
+                                        <label id="insp-path" class="insp-path monospace">/Applications/Monitor.app</label>
                                     </box>
                                 </box>
 

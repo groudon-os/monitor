@@ -24,7 +24,7 @@ local BASE_CAPABILITIES = {
 
 local SEC_PILL_IDS = { "sec-pill-1", "sec-pill-2", "sec-pill-3", "sec-pill-4" }
 
--- Canonical Rayquaza /apps/*.app metadata registry (verified against user/apps/*/app.toml)
+-- Canonical Rayquaza /Applications/*.app metadata registry (verified against user/apps/*/app.toml)
 local KNOWN_APPS = {
     ["calculator.app"] = {
         display_name = "Calculator",
@@ -391,7 +391,7 @@ local function build_app_record(bundle_name, size_bytes, live_discovered)
         size_label = "0 B"
     end
 
-    local path = "/apps/" .. bundle_name
+    local path = "/Applications/" .. bundle_name
     local caps_search = caps_summary .. " " .. table.concat(extra_caps, " ") .. " slots window fonts icons bundle"
     if cap_count == 0 then
         caps_search = caps_search .. " least privilege"
@@ -539,15 +539,15 @@ local function render_dir_breakdown(dir_stats, scanned_any)
         ui_add("gfs-dir-breakdown", {
             tag = "label",
             class = "caption",
-            text = "Grant storage_folder capability to scan /apps, /home, and /settings.",
+            text = "Grant storage_folder capability to scan /Applications, /Home, and /Settings.",
         })
         return
     end
 
-    -- Collect ordered roots: /apps, /home, /settings first, then any other non-empty roots
+    -- Collect ordered roots: /Applications, /Home, /Settings, /System first, then any other non-empty roots
     local ordered = {}
     local added = {}
-    local preferred = { "/apps", "/home", "/settings" }
+    local preferred = { "/Applications", "/Home", "/Settings", "/System" }
     for i = 1, #preferred do
         local root = preferred[i]
         if dir_stats[root] ~= nil then
@@ -771,7 +771,7 @@ local function render_inspector(app)
         ui_set_text("insp-runtime", "—")
         ui_set_text("insp-size", "—")
         ui_set_text("insp-iso-badge", "No Bundle Selected")
-        ui_set_text("insp-isolation", "Select any /apps/*.app bundle from the table to inspect its isolation boundary and capability slots.")
+        ui_set_text("insp-isolation", "Select any /Applications/*.app bundle from the table to inspect its isolation boundary and capability slots.")
         ui_set_disabled("btn-copy-path", true)
         ui_set_disabled("btn-launch-selected", true)
         return
@@ -1075,12 +1075,15 @@ end
 
 local function refresh_apps()
     all_apps = {}
-    local entries = ui_list_dir("/apps")
+    local entries = ui_list_dir("/Applications")
     if entries ~= nil and #entries > 0 then
         for i = 1, #entries do
             local ent = entries[i]
-            if not ent.is_dir and ent.is_app then
-                table.insert(all_apps, build_app_record(ent.name, ent.size or 0, true))
+            local nm = ent and ent.name or ""
+            local nl = string.len(nm)
+            local is_app = (ent ~= nil) and (ent.is_app or (nl > 4 and string.lower(string.sub(nm, nl - 3, nl)) == ".app"))
+            if is_app then
+                table.insert(all_apps, build_app_record(nm, ent.size or 0, true))
             end
         end
     end
