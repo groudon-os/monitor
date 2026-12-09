@@ -1,0 +1,132 @@
+gvec 1
+canvas 64 64
+
+// Ground shadow matching elementary OS 8 icon style
+radial g_shadow 32 58 25
+    stop 0 #0000004E
+    stop 0.65 #00000018
+    stop 1 #00000000
+end
+
+// Dark brushed slate outer bezel
+linear g_bezel 32 7 32 55
+    stop 0 #4D5566
+    stop 0.5 #343A47
+    stop 1 #232730
+end
+
+// Crisp 1px top inner glass highlight
+linear g_rim 32 8 32 54
+    stop 0 #FFFFFF4E
+    stop 0.28 #FFFFFF16
+    stop 0.82 #FFFFFF0A
+    stop 1 #FFFFFF24
+end
+
+// Deep midnight telemetry screen fill
+linear g_screen 32 12 32 50
+    stop 0 #101822
+    stop 0.6 #162231
+    stop 1 #1B2C3E
+end
+
+// Glowing Aqua pulse aura behind waveform
+radial g_glow 34 31 18
+    stop 0 #3689E655
+    stop 0.55 #3689E61C
+    stop 1 #3689E600
+end
+
+// Ground shadow
+fill @g_shadow
+ellipse 32 58 24 3.8
+
+// Rounded monitor bezel body
+fill @g_bezel
+stroke #14171ECC
+width 1
+roundrect 5 7 54 48 6
+
+// Inner bezel highlight
+fill none
+stroke @g_rim
+width 1
+roundrect 6 8 52 46 5
+
+// Recessed dark telemetry screen
+fill @g_screen
+stroke #0B1016DD
+width 1
+roundrect 10 12 44 38 3.5
+
+// Subtle telemetry grid lines
+fill none
+stroke #64BAFF1E
+width 0.8
+path
+    move 11 21
+    line 53 21
+    move 11 31
+    line 53 31
+    move 11 41
+    line 53 41
+    move 21 13
+    line 21 49
+    move 32 13
+    line 32 49
+    move 43 13
+    line 43 49
+end
+
+// Soft Aqua glow inside screen
+fill @g_glow
+stroke none
+circle 34 31 18
+
+// Wide translucent Aqua waveform halo
+fill none
+stroke #3689E666
+width 4.5
+cap round
+join round
+path
+    move 12 34
+    line 21 34
+    line 25 26
+    line 29 40
+    line 34.5 18.5
+    line 39.5 39
+    line 43 31
+    line 46.5 34
+    line 52 34
+end
+
+// Crisp glowing Aqua pulse waveform core
+fill none
+stroke #8CD5FF
+width 2
+cap round
+join round
+path
+    move 12 34
+    line 21 34
+    line 25 26
+    line 29 40
+    line 34.5 18.5
+    line 39.5 39
+    line 43 31
+    line 46.5 34
+    line 52 34
+end
+
+// Luminous peak indicator node
+fill #FFFFFF
+stroke #64BAFF
+width 1.2
+circle 34.5 18.5 2.1
+
+// Status LED indicator on bottom bezel
+fill #68B723
+stroke #14171E88
+width 0.6
+circle 50 52.5 1.4

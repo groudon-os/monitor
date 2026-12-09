@@ -1,0 +1,125 @@
+/* Monitor.app (System Monitor) local style overlay
+ * Strictly conforms to docs/spec/15-milotic-uiml-and-css.md (finite v1 scope).
+ */
+
+.between {
+    justify: between;
+}
+
+.grow-col {
+    grow: 1;
+}
+
+.hw-grid {
+    grid-columns: repeat(2, 1fr);
+    gap: 12pt;
+}
+
+.metric-row {
+    margin: 4pt 0pt 2pt 0pt;
+}
+
+.metric-big {
+    font-size: 20pt;
+    font-weight: bold;
+    color: @text-primary;
+}
+
+.stat-grid {
+    grid-columns: repeat(3, 1fr);
+    gap: 10pt;
+    margin: 4pt 0pt 0pt 0pt;
+}
+
+.stat-tile {
+    display: flex;
+    direction: column;
+    padding: 8pt 10pt;
+    gap: 3pt;
+    background: @sidebar-bg;
+    border: 1pt @border-subtle;
+    border-radius: 5pt;
+}
+
+.stat-num {
+    font-size: 15pt;
+    font-weight: semibold;
+    color: @text-primary;
+}
+
+.badge-row {
+    wrap: wrap;
+    gap: 8pt;
+}
+
+.sec-pill {
+    display: flex;
+    direction: row;
+    align: center;
+    padding: 4pt 10pt;
+    gap: 6pt;
+    background: @accent-bg;
+    color: @accent-text;
+    border: 1pt @accent-border;
+    border-radius: 12pt;
+}
+
+.sec-pill-text {
+    font-size: 11pt;
+    font-weight: semibold;
+    color: @accent-text;
+}
+
+.apps-list {
+    display: flex;
+    direction: column;
+    gap: 8pt;
+}
+
+.app-row-card {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: between;
+    padding: 10pt 12pt;
+    gap: 12pt;
+    background: @view-bg;
+    border: 1pt @border-subtle;
+    border-radius: 6pt;
+    inner-highlight: 1pt @inner-highlight;
+    shadow: 0pt 1pt 2pt @shadow-subtle;
+}
+
+.app-row-left {
+    display: flex;
+    direction: row;
+    align: center;
+    gap: 10pt;
+    grow: 1;
+}
+
+.app-row-title {
+    font-size: 13pt;
+    font-weight: semibold;
+    color: @text-primary;
+}
+
+.app-launch-btn {
+    min-width: 72pt;
+    min-height: 28pt;
+}
+
+.stack-row {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: between;
+    padding: 4pt 0pt;
+    gap: 12pt;
+}
+
+.stack-name {
+    font-size: 13pt;
+    font-weight: semibold;
+    color: @text-primary;
+}

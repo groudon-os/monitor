@@ -1,0 +1,209 @@
+<window title="System Monitor" width="760" height="520" min-width="620" min-height="420">
+    <header-bar>
+        <mode-buttons id="mon-tabs" slot="center" items="Resources|Applications|System" selected="0" on-change="on_tab_change"/>
+        <button id="btn-refresh" slot="end" icon="view-refresh-symbolic" tooltip="Refresh Telemetry (F5)" on-click="on_refresh">Refresh</button>
+    </header-bar>
+
+    <overlay>
+        <stack id="mon-stack" active="view-resources">
+            <!-- Tab 1: Live Hardware Resources & GFS Storage -->
+            <scroll-view id="view-resources">
+                <box class="content-area">
+                    <grid columns="2" gap="12" class="hw-grid">
+                        <!-- CPU Card -->
+                        <box class="card">
+                            <box class="row between">
+                                <box class="row tight">
+                                    <icon name="computer" size="28"/>
+                                    <box class="tight">
+                                        <label class="title-3">Processor</label>
+                                        <label class="caption">Job-Fair SMP Scheduler</label>
+                                    </box>
+                                </box>
+                                <label id="cpu-arch-badge" class="badge">x86_64</label>
+                            </box>
+                            <box class="row between metric-row">
+                                <label id="cpu-cores-val" class="metric-big">4 Cores</label>
+                                <label class="caption">0% Idle Poll (Port-blocked)</label>
+                            </box>
+                            <progress-bar id="cpu-bar" fraction="0.16"/>
+                            <label id="cpu-summary" class="caption">Multi-core ticket locks &amp; per-CPU magazines active</label>
+                        </box>
+
+                        <!-- Memory Card -->
+                        <box class="card">
+                            <box class="row between">
+                                <box class="row tight">
+                                    <icon name="applications-system" size="28"/>
+                                    <box class="tight">
+                                        <label class="title-3">Memory</label>
+                                        <label class="caption">Strict W^X VmSpace Paging</label>
+                                    </box>
+                                </box>
+                                <label id="ram-badge" class="badge">256 MiB</label>
+                            </box>
+                            <box class="row between metric-row">
+                                <label id="ram-val" class="metric-big">256 MiB Total</label>
+                                <label id="ram-alloc-lbl" class="caption">4 KiB Frames</label>
+                            </box>
+                            <progress-bar id="ram-bar" fraction="0.24"/>
+                            <label id="ram-summary" class="caption">Shared read-only VmObj code &amp; isolated app heaps</label>
+                        </box>
+                    </grid>
+
+                    <!-- GFS CoW Storage Card -->
+                    <box class="card">
+                        <box class="row between">
+                            <box class="row tight">
+                                <icon name="drive-harddisk" size="28"/>
+                                <box class="tight">
+                                    <label class="title-3">GFS Copy-on-Write Storage</label>
+                                    <label id="gfs-subtitle" class="caption">Transactional block storage with atomic CoW commits</label>
+                                </box>
+                            </box>
+                            <label id="gfs-blocks-badge" class="badge">4 KiB Blocks</label>
+                        </box>
+                        <box class="row between">
+                            <label id="gfs-usage-text" class="accent-label">Scanning GFS volume...</label>
+                            <label id="gfs-pct-text" class="caption">0% used</label>
+                        </box>
+                        <progress-bar id="gfs-bar" fraction="0.05"/>
+                        <grid columns="3" gap="10" class="stat-grid">
+                            <box class="stat-tile">
+                                <label class="caption">FILES</label>
+                                <label id="gfs-files-val" class="stat-num">0</label>
+                            </box>
+                            <box class="stat-tile">
+                                <label class="caption">DIRECTORIES</label>
+                                <label id="gfs-dirs-val" class="stat-num">0</label>
+                            </box>
+                            <box class="stat-tile">
+                                <label class="caption">BLOCKS (USED / FREE)</label>
+                                <label id="gfs-free-val" class="stat-num">0 / 4096</label>
+                            </box>
+                        </grid>
+                    </box>
+
+                    <!-- Kernel W^X Security Posture -->
+                    <box class="card">
+                        <box class="row between">
+                            <label class="title-3">Kernel Security Invariants</label>
+                            <label id="os-ver-badge" class="badge">Groudon 0.1.0</label>
+                        </box>
+                        <box class="row tight badge-row">
+                            <box class="sec-pill">
+                                <icon name="object-select-symbolic" size="14"/>
+                                <label class="sec-pill-text">0 RWX Pages</label>
+                            </box>
+                            <box class="sec-pill">
+                                <icon name="object-select-symbolic" size="14"/>
+                                <label class="sec-pill-text">Stack &lt;= 12 KiB</label>
+                            </box>
+                            <box class="sec-pill">
+                                <icon name="object-select-symbolic" size="14"/>
+                                <label class="sec-pill-text">Zero Ambient Root</label>
+                            </box>
+                            <box class="sec-pill">
+                                <icon name="object-select-symbolic" size="14"/>
+                                <label class="sec-pill-text">Isolated Per-App Jobs</label>
+                            </box>
+                        </box>
+                        <label id="sys-banner-line" class="dim-label">Groudon OS — Bare-metal capability-gated desktop</label>
+                    </box>
+                </box>
+            </scroll-view>
+
+            <!-- Tab 2: Installed Applications & Process Isolation -->
+            <scroll-view id="view-apps">
+                <box class="content-area">
+                    <box class="card">
+                        <box class="row between">
+                            <box class="tight">
+                                <label class="title-3">Installed Applications (/apps/*.app)</label>
+                                <label id="apps-subtitle" class="caption">Each .app runs in its own isolated Proc, VmSpace, Job quota, and handle table.</label>
+                            </box>
+                            <label id="apps-count-badge" class="badge">0 Bundles</label>
+                        </box>
+                    </box>
+
+                    <box id="apps-list" class="apps-list">
+                        <label class="dim-label">Discovering /apps/*.app bundles...</label>
+                    </box>
+                </box>
+            </scroll-view>
+
+            <!-- Tab 3: Detailed OS & Desktop Stack Telemetry -->
+            <scroll-view id="view-system">
+                <box class="content-area">
+                    <box class="card">
+                        <box class="row spaced">
+                            <vector src="icon.gvec" width="56" height="56"/>
+                            <box class="tight grow-col">
+                                <label class="title-2">Groudon OS &amp; Rayquaza Desktop</label>
+                                <label id="sys-hero-sub" class="dim-label">Loading hardware telemetry from GroudonSysPage...</label>
+                            </box>
+                            <label id="sys-arch-pill" class="badge">Dual-Arch</label>
+                        </box>
+                    </box>
+
+                    <box class="card">
+                        <label class="title-3">Core Architecture Stack</label>
+
+                        <box class="stack-row">
+                            <box class="tight grow-col">
+                                <label class="stack-name">Groudon Kernel</label>
+                                <label class="caption">Monolithic bare-metal kernel in Kyogre .asm (&lt;= 30,000 LOC, 0 RWX pages, stack_max &lt;= 12 KiB)</label>
+                            </box>
+                            <label class="badge">L0–L5 DAG</label>
+                        </box>
+                        <box class="separator"/>
+
+                        <box class="stack-row">
+                            <box class="tight grow-col">
+                                <label class="stack-name">overseer</label>
+                                <label class="caption">PID 1 capability supervisor: reads boot.toml, opens hardware once, grants scoped capabilities</label>
+                            </box>
+                            <label class="badge">PID 1</label>
+                        </box>
+                        <box class="separator"/>
+
+                        <box class="stack-row">
+                            <box class="tight grow-col">
+                                <label class="stack-name">Porygon Pure-CSD</label>
+                                <label class="caption">Zero-widget compositor &amp; WM: 2-credit pacing, RO-VMO swaps, Q16.16 live Retina scaling</label>
+                            </box>
+                            <label class="badge">Kyogre .asm</label>
+                        </box>
+                        <box class="separator"/>
+
+                        <box class="stack-row">
+                            <box class="tight grow-col">
+                                <label class="stack-name">Milotic UI</label>
+                                <label class="caption">Finite Spec 15 UIML (24 tags) &amp; Scoped CSS (26 properties) shared read-only runner</label>
+                            </box>
+                            <label class="badge">Hydro</label>
+                        </box>
+                        <box class="separator"/>
+
+                        <box class="stack-row">
+                            <box class="tight grow-col">
+                                <label class="stack-name">Kahlua 5.5 VM</label>
+                                <label class="caption">Freestanding fuel-metered Lua 5.5 runtime with 1 MiB isolated per-app heap</label>
+                            </box>
+                            <label class="badge">Fuel-Metered</label>
+                        </box>
+                        <box class="separator"/>
+
+                        <box class="stack-row">
+                            <box class="tight grow-col">
+                                <label class="stack-name">GVEC v1</label>
+                                <label class="caption">Analytic 12-bit IEC 61966-2-1 linear-light vector rasterizer &amp; GVP2 icon archive</label>
+                            </box>
+                            <label class="badge">Linear-Light</label>
+                        </box>
+                    </box>
+                </box>
+            </scroll-view>
+        </stack>
+    </overlay>
+</window>

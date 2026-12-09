@@ -1,0 +1,10 @@
+name = "System Monitor"
+identifier = "groudon.monitor"
+summary = "Live hardware telemetry, GFS storage usage, and isolated application monitor"
+category = "System"
+runtime = "kahlua"
+entry = "main.lua"
+view = "view.uiml"
+style = "style.css"
+icon = "icon.gvec"
+permissions = ["system_settings", "storage_folder"]
