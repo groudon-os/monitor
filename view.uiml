@@ -10,7 +10,7 @@
             <scroll-view id="view-resources">
                 <box class="content-area">
                     <grid columns="2" gap="12" class="hw-grid">
-                        <!-- CPU Card -->
+                        <!-- Processor Telemetry Card -->
                         <box class="card">
                             <box class="row between">
                                 <box class="row tight">
@@ -24,13 +24,22 @@
                             </box>
                             <box class="row between metric-row">
                                 <label id="cpu-cores-val" class="metric-big">4 Cores</label>
-                                <label class="caption">0% Idle Poll (Port-blocked)</label>
+                                <label class="caption">Online SMP CPUs</label>
                             </box>
-                            <progress-bar id="cpu-bar" fraction="0.16"/>
+                            <grid columns="2" gap="8" class="hw-meta-grid">
+                                <box class="hw-meta-tile">
+                                    <label class="caption">IDLE POLICY</label>
+                                    <label id="cpu-idle-val" class="hw-meta-val">Port-Blocked</label>
+                                </box>
+                                <box class="hw-meta-tile">
+                                    <label class="caption">DISPLAY SCALE</label>
+                                    <label id="cpu-scale-val" class="hw-meta-val">1.0x</label>
+                                </box>
+                            </grid>
                             <label id="cpu-summary" class="caption">Multi-core ticket locks &amp; per-CPU magazines active</label>
                         </box>
 
-                        <!-- Memory Card -->
+                        <!-- Memory Telemetry Card -->
                         <box class="card">
                             <box class="row between">
                                 <box class="row tight">
@@ -44,9 +53,18 @@
                             </box>
                             <box class="row between metric-row">
                                 <label id="ram-val" class="metric-big">256 MiB Total</label>
-                                <label id="ram-alloc-lbl" class="caption">4 KiB Frames</label>
+                                <label id="ram-alloc-lbl" class="caption">65536 × 4 KiB</label>
                             </box>
-                            <progress-bar id="ram-bar" fraction="0.24"/>
+                            <grid columns="2" gap="8" class="hw-meta-grid">
+                                <box class="hw-meta-tile">
+                                    <label class="caption">PAGE SECURITY</label>
+                                    <label id="ram-wx-val" class="hw-meta-val">0 RWX Pages</label>
+                                </box>
+                                <box class="hw-meta-tile">
+                                    <label class="caption">ISOLATION</label>
+                                    <label id="ram-iso-val" class="hw-meta-val">Per-App VmSpace</label>
+                                </box>
+                            </grid>
                             <label id="ram-summary" class="caption">Shared read-only VmObj code &amp; isolated app heaps</label>
                         </box>
                     </grid>

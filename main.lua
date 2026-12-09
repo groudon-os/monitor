@@ -2,17 +2,21 @@
 
 local PAGES = { "view-resources", "view-apps", "view-system" }
 local DEFAULT_VOLUME_BLOCKS = 4096 -- 16 MiB default GFS disk image (4 KiB blocks)
+local GFS_HEADER_BLOCKS = 4        -- Superblock 0, Superblock 1, RootBlock, AllocBlock
+local MAX_SCAN_DIRS = 64
 
 local launch_paths = {}
 
 local STANDARD_APPS = {
     { name = "Calculator.app",  runtime = "Kahlua 5.5 • Isolated Job • permissions = []" },
-    { name = "Terminal.app",    runtime = "Native GEX1 • Strict W^X • console_stream" },
     { name = "Code.app",        runtime = "Native GEX1 • Strict W^X • storage_folder" },
-    { name = "Files.app",       runtime = "Kahlua 5.5 • Isolated Job • storage_folder" },
-    { name = "Settings.app",    runtime = "Kahlua 5.5 • Isolated Job • system_settings" },
-    { name = "ImageViewer.app", runtime = "Kahlua 5.5 • Isolated Job • GVEC v1 Viewer" },
-    { name = "Showcase.app",    runtime = "Kahlua 5.5 • Isolated Job • permissions = []" }
+    { name = "Files.app",       runtime = "Kahlua 5.5 • Isolated Job • storage_folder, system_settings" },
+    { name = "ImageViewer.app", runtime = "Kahlua 5.5 • Isolated Job • storage_folder" },
+    { name = "Monitor.app",     runtime = "Kahlua 5.5 • Isolated Job • system_settings, storage_folder" },
+    { name = "Onboarding.app",  runtime = "Kahlua 5.5 • Isolated Job • system_settings" },
+    { name = "Settings.app",    runtime = "Kahlua 5.5 • Isolated Job • system_settings, storage_folder" },
+    { name = "Showcase.app",    runtime = "Kahlua 5.5 • Isolated Job • permissions = []" },
+    { name = "Terminal.app",    runtime = "Native GEX1 • Strict W^X • console_stream" }
 }
 
 local function format_bytes(bytes)
@@ -110,6 +114,30 @@ local function add_app_row(idx, title, subtitle, icon_name, launch_path)
     })
 end
 
+local function format_scale_q16(q16)
+    local sc = q16 or 65536
+    if sc <= 0 then
+        sc = 65536
+    end
+    local tenths = math.floor((sc * 10 + 32768) / 65536)
+    local whole = math.floor(tenths / 10)
+    local frac = tenths % 10
+    return tostring(whole) .. "." .. tostring(frac) .. "x"
+end
+
+local function gfs_file_blocks(size_bytes, block_bytes)
+    local sz = size_bytes or 0
+    if sz <= 0 then
+        return 0
+    end
+    local data_blks = math.floor((sz + block_bytes - 1) / block_bytes)
+    if sz > block_bytes then
+        -- Multi-block CoW file allocates 1 GfsIndirectBlock plus data blocks
+        return data_blks + 1
+    end
+    return data_blks
+end
+
 local function refresh_hardware()
     local info = ui_sys_info()
     local cores = 1
@@ -117,6 +145,7 @@ local function refresh_hardware()
     local arch = "x86_64"
     local version = "0.1.0"
     local summary = "Groudon OS 0.1.0"
+    local scale_q16 = 65536
 
     if info ~= nil then
         if info.cores ~= nil then cores = info.cores end
@@ -124,6 +153,7 @@ local function refresh_hardware()
         if info.arch ~= nil then arch = tostring(info.arch) end
         if info.version ~= nil then version = tostring(info.version) end
         if info.summary ~= nil then summary = tostring(info.summary) end
+        if info.scale_q16 ~= nil then scale_q16 = info.scale_q16 end
     end
 
     local core_noun = " Cores"
@@ -133,23 +163,17 @@ local function refresh_hardware()
 
     ui_set_text("cpu-arch-badge", arch)
     ui_set_text("cpu-cores-val", tostring(cores) .. core_noun)
-    ui_set_text("cpu-summary", "Architecture: " .. arch .. " • Active online CPUs: " .. tostring(cores))
-
-    -- Display calm baseline activity gauge proportional to SMP topology
-    local cpu_permille = math.min(900, 100 + cores * 25)
-    ui_set_value("cpu-bar", cpu_permille)
+    ui_set_text("cpu-idle-val", "Port-Blocked")
+    ui_set_text("cpu-scale-val", format_scale_q16(scale_q16))
+    ui_set_text("cpu-summary", "Live GroudonSysPage • " .. arch .. " • " .. tostring(cores) .. core_noun .. " online")
 
     ui_set_text("ram-badge", tostring(ram_mib) .. " MiB")
     ui_set_text("ram-val", tostring(ram_mib) .. " MiB Total")
     local frames = ram_mib * 256
     ui_set_text("ram-alloc-lbl", tostring(frames) .. " × 4 KiB")
-    local ram_permille = 220
-    if ram_mib >= 512 then
-        ram_permille = 160
-    elseif ram_mib <= 128 then
-        ram_permille = 380
-    end
-    ui_set_value("ram-bar", ram_permille)
+    ui_set_text("ram-wx-val", "0 RWX Pages")
+    ui_set_text("ram-iso-val", "Per-App VmSpace")
+    ui_set_text("ram-summary", "Physical memory reported by GroudonSysPage (" .. tostring(frames) .. " frames)")
 
     ui_set_text("os-ver-badge", "Groudon " .. version)
     ui_set_text("sys-banner-line", summary)
@@ -158,43 +182,66 @@ local function refresh_hardware()
 end
 
 local function refresh_storage()
-    local vol = fs_volume_info()
-    local files = 0
-    local dirs = 0
-    local used_bytes = 0
-    local used_blocks = 0
     local block_bytes = 4096
-
-    if vol ~= nil then
-        files = vol.files or 0
-        dirs = vol.dirs or 0
-        used_bytes = vol.used_bytes or 0
-        used_blocks = vol.used_blocks or 0
-        if vol.block_bytes ~= nil and vol.block_bytes > 0 then
-            block_bytes = vol.block_bytes
-        end
+    local vol = fs_volume_info()
+    if vol ~= nil and vol.block_bytes ~= nil and vol.block_bytes > 0 then
+        block_bytes = vol.block_bytes
     end
 
-    -- Also count /apps entries when storage_folder is active for accurate bundle accounting
-    local app_entries = ui_list_dir("/apps")
-    local app_bytes = 0
-    local app_files = 0
-    if app_entries ~= nil and #app_entries > 0 then
-        for i = 1, #app_entries do
-            local e = app_entries[i]
-            if not e.is_dir then
-                app_files = app_files + 1
-                app_bytes = app_bytes + (e.size or 0)
+    -- Real recursive multi-directory GFS scan across /, /apps, /settings, /home, /.trash, etc.
+    local queue = { "/" }
+    local head = 1
+    local visited = { ["/"] = true }
+    local top_dirs = { "/" }
+
+    local total_files = 0
+    local total_dirs = 0
+    local total_bytes = 0
+    local file_blocks = 0
+    local scanned_any = false
+
+    while head <= #queue and head <= MAX_SCAN_DIRS do
+        local cur = queue[head]
+        head = head + 1
+        local entries = ui_list_dir(cur)
+        if entries ~= nil and #entries > 0 then
+            scanned_any = true
+            for i = 1, #entries do
+                local e = entries[i]
+                if e.is_dir then
+                    total_dirs = total_dirs + 1
+                    local child_path = "/" .. e.name
+                    if cur ~= "/" then
+                        child_path = cur .. "/" .. e.name
+                    else
+                        table.insert(top_dirs, child_path)
+                    end
+                    if not visited[child_path] and #queue < MAX_SCAN_DIRS then
+                        visited[child_path] = true
+                        table.insert(queue, child_path)
+                    end
+                else
+                    total_files = total_files + 1
+                    local sz = e.size or 0
+                    total_bytes = total_bytes + sz
+                    file_blocks = file_blocks + gfs_file_blocks(sz, block_bytes)
+                end
             end
         end
     end
 
-    local total_files = files + app_files
-    local total_bytes = used_bytes + app_bytes
-    local total_used_blocks = used_blocks
-    if app_bytes > 0 then
-        total_used_blocks = math.floor((total_bytes + block_bytes - 1) / block_bytes)
+    local total_used_blocks = 0
+    if scanned_any then
+        total_used_blocks = GFS_HEADER_BLOCKS + file_blocks
+    elseif vol ~= nil then
+        total_files = vol.files or 0
+        total_dirs = vol.dirs or 0
+        total_bytes = vol.used_bytes or 0
+        if total_files > 0 or total_dirs > 0 then
+            total_used_blocks = GFS_HEADER_BLOCKS + (vol.used_blocks or 0)
+        end
     end
+
     local cap_blocks = DEFAULT_VOLUME_BLOCKS
     if total_used_blocks > cap_blocks then
         cap_blocks = total_used_blocks
@@ -203,24 +250,28 @@ local function refresh_storage()
 
     ui_set_text("gfs-blocks-badge", tostring(math.floor(block_bytes / 1024)) .. " KiB Blocks")
     ui_set_text("gfs-files-val", tostring(total_files))
-    ui_set_text("gfs-dirs-val", tostring(dirs))
+    ui_set_text("gfs-dirs-val", tostring(total_dirs))
     ui_set_text("gfs-free-val", tostring(total_used_blocks) .. " / " .. tostring(free_blocks))
 
-    if total_files == 0 and dirs == 0 then
-        ui_set_text("gfs-usage-text", "Volume mounted (read-only telemetry)")
-        ui_set_text("gfs-pct-text", "CoW Ready")
-        ui_set_value("gfs-bar", 40)
+    if scanned_any then
+        ui_set_text("gfs-subtitle", "Scanned " .. table.concat(top_dirs, " · "))
+    else
+        ui_set_text("gfs-subtitle", "Transactional block storage with atomic CoW commits")
+    end
+
+    if total_files == 0 and total_dirs == 0 then
+        ui_set_text("gfs-usage-text", "Volume mounted (storage_folder handle unavailable)")
+        ui_set_text("gfs-pct-text", "0.0% of 16 MiB")
+        ui_set_value("gfs-bar", 0)
     else
         local permille = math.floor((total_used_blocks * 1000) / cap_blocks)
-        if permille < 20 and total_used_blocks > 0 then
-            permille = 20
-        end
         if permille > 1000 then
             permille = 1000
         end
-        local pct = math.floor((permille + 5) / 10)
-        ui_set_text("gfs-usage-text", format_bytes(total_bytes) .. " allocated across " .. tostring(total_used_blocks) .. " blocks")
-        ui_set_text("gfs-pct-text", tostring(pct) .. "% of 16 MiB")
+        local pct_whole = math.floor(permille / 10)
+        local pct_tenths = permille % 10
+        ui_set_text("gfs-usage-text", format_bytes(total_bytes) .. " across " .. tostring(total_used_blocks) .. " allocated blocks")
+        ui_set_text("gfs-pct-text", tostring(pct_whole) .. "." .. tostring(pct_tenths) .. "% of 16 MiB")
         ui_set_value("gfs-bar", permille)
     end
 end

@@ -47,6 +47,27 @@
     color: @text-primary;
 }
 
+.hw-meta-grid {
+    grid-columns: repeat(2, 1fr);
+    gap: 8pt;
+}
+
+.hw-meta-tile {
+    display: flex;
+    direction: column;
+    padding: 6pt 8pt;
+    gap: 2pt;
+    background: @sidebar-bg;
+    border: 1pt @border-subtle;
+    border-radius: 5pt;
+}
+
+.hw-meta-val {
+    font-size: 12pt;
+    font-weight: semibold;
+    color: @text-primary;
+}
+
 .badge-row {
     wrap: wrap;
     gap: 8pt;
