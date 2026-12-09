@@ -2,7 +2,7 @@ gvec 1
 canvas 64 64
 
 // Ground shadow matching elementary OS 8 icon style
-radial g_shadow 32 58 25
+radial g_shadow 32 58 24
     stop 0 #0000004E
     stop 0.65 #00000018
     stop 1 #00000000
@@ -37,9 +37,14 @@ radial g_glow 34 31 18
     stop 1 #3689E600
 end
 
-// Ground shadow
+// Ground shadow (elliptical via CTM squash so radial fades to 0% along entire rim)
+push
+translate 32 58
+scale 1 0.158333
+translate -32 -58
 fill @g_shadow
-ellipse 32 58 24 3.8
+circle 32 58 24
+pop
 
 // Rounded monitor bezel body
 fill @g_bezel
