@@ -856,24 +856,27 @@ local function render_inspector(app)
 end
 
 local function update_sort_headers()
-    local arrow = " ▲"
+    local ico_name = "pan-up-symbolic"
     if not sort_asc then
-        arrow = " ▼"
+        ico_name = "pan-down-symbolic"
     end
 
     local cols = {
-        { key = "name",    id = "sort-name",    label = "Name" },
-        { key = "runtime", id = "sort-runtime", label = "Runtime" },
-        { key = "caps",    id = "sort-caps",    label = "Capabilities" },
+        { key = "name",    id = "sort-name",    lbl = "sort-lbl-name",    ico = "sort-ico-name" },
+        { key = "runtime", id = "sort-runtime", lbl = "sort-lbl-runtime", ico = "sort-ico-runtime" },
+        { key = "caps",    id = "sort-caps",    lbl = "sort-lbl-caps",    ico = "sort-ico-caps" },
     }
     for i = 1, #cols do
         local c = cols[i]
         if sort_col == c.key then
-            ui_set_text(c.id, c.label .. arrow)
             ui_add_class(c.id, "sort-active")
+            ui_add_class(c.lbl, "sort-active")
+            ui_set_icon(c.ico, ico_name)
+            ui_remove_class(c.ico, "hidden")
         else
-            ui_set_text(c.id, c.label)
             ui_remove_class(c.id, "sort-active")
+            ui_remove_class(c.lbl, "sort-active")
+            ui_add_class(c.ico, "hidden")
         end
     end
 end
@@ -1302,20 +1305,30 @@ function on_open_menu()
     local function sort_mark(col, base)
         if sort_col == col then
             if sort_asc then
-                return base .. " (▲)"
+                return base .. " (Ascending)"
             end
-            return base .. " (▼)"
+            return base .. " (Descending)"
         end
         return base
+    end
+
+    local function sort_icon(col)
+        if sort_col == col then
+            if sort_asc then
+                return "pan-up-symbolic"
+            end
+            return "pan-down-symbolic"
+        end
+        return "view-sort-ascending-symbolic"
     end
 
     ui_show_menu(9999, 44, {
         { id = "refresh",          label = "Refresh Telemetry",            icon = "view-refresh-symbolic",       accel = "F5" },
         { id = "toggle_inspector", label = insp_label,                     icon = insp_icon,                     accel = "Ctrl+I" },
         "-",
-        { id = "sort_name",        label = sort_mark("name", "Sort by Name"),                 icon = "view-sort-ascending-symbolic" },
-        { id = "sort_runtime",     label = sort_mark("runtime", "Sort by Runtime"),           icon = "view-sort-ascending-symbolic" },
-        { id = "sort_caps",        label = sort_mark("caps", "Sort by Capabilities"),         icon = "view-sort-ascending-symbolic" },
+        { id = "sort_name",        label = sort_mark("name", "Sort by Name"),                 icon = sort_icon("name") },
+        { id = "sort_runtime",     label = sort_mark("runtime", "Sort by Runtime"),           icon = sort_icon("runtime") },
+        { id = "sort_caps",        label = sort_mark("caps", "Sort by Capabilities"),         icon = sort_icon("caps") },
         "-",
         { id = "copy_summary",     label = "Copy System Summary",          icon = "edit-copy-symbolic" },
         { id = "about",            label = "About System Monitor",         icon = "dialog-information-symbolic" },

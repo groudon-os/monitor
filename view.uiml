@@ -14,9 +14,18 @@
                     <!-- Leading Pane: Sortable 3-Column Table -->
                     <box id="proc-table-pane" class="table-pane">
                         <box class="table-header">
-                            <button id="sort-name" class="flat col-hdr col-name sort-active" on-click="on_sort_name">Name ▲</button>
-                            <button id="sort-runtime" class="flat col-hdr col-runtime" on-click="on_sort_runtime">Runtime</button>
-                            <button id="sort-caps" class="flat col-hdr col-caps" on-click="on_sort_caps">Capabilities</button>
+                            <box id="sort-name" class="row tight clickable col-hdr col-name sort-active" on-click="on_sort_name">
+                                <label id="sort-lbl-name" class="caption sort-active">Name</label>
+                                <icon id="sort-ico-name" name="pan-up-symbolic" size="12"/>
+                            </box>
+                            <box id="sort-runtime" class="row tight clickable col-hdr col-runtime" on-click="on_sort_runtime">
+                                <label id="sort-lbl-runtime" class="caption">Runtime</label>
+                                <icon id="sort-ico-runtime" class="hidden" name="pan-up-symbolic" size="12"/>
+                            </box>
+                            <box id="sort-caps" class="row tight clickable col-hdr col-caps" on-click="on_sort_caps">
+                                <label id="sort-lbl-caps" class="caption">Capabilities</label>
+                                <icon id="sort-ico-caps" class="hidden" name="pan-up-symbolic" size="12"/>
+                            </box>
                         </box>
 
                         <scroll-view id="proc-scroll" class="view">
